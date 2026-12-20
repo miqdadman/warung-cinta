@@ -19,15 +19,18 @@ const heart = (s = 20, c = 'currentColor') => `<svg class="heart" width="${s}" h
 
 /* ---------- Data awal (hanya dibuat jika belum ada) ---------- */
 const IMG = n => `assets/images/${n}.svg`;
+// Daftar kandidat file gambar per menu. Dicoba berurutan sampai ada yang berhasil dimuat:
+// nama bersih (.jpg/.jpeg/.png/.webp) -> nama lama hasil unggahan -> ilustrasi bawaan (.svg) -> placeholder.
+const IMGS = (slug, ...odd) => [...['jpg', 'jpeg', 'png', 'webp'].map(e => `assets/images/${slug}.${e}`), ...odd.map(o => `assets/images/${o}`), IMG(slug)];
 const SEED_MENU = [
-  { id: 'm1', name: 'Tahu Mercon', price: 3000, cat: 'Camilan', stock: 40, img: IMG('tahu-mercon'), avail: true, showStock: true },
-  { id: 'm2', name: 'Seblak', price: 12000, cat: 'Makanan Utama', stock: 15, img: IMG('seblak'), avail: true, showStock: true },
-  { id: 'm3', name: 'Risol', price: 3000, cat: 'Camilan', stock: 30, img: IMG('risol'), avail: true, showStock: true },
-  { id: 'm4', name: 'Lumpia Telur', price: 7000, cat: 'Camilan', stock: 20, img: IMG('lumpia-telur'), avail: true, showStock: true },
-  { id: 'm5', name: 'Mie', price: 7000, cat: 'Makanan Utama', stock: 18, img: IMG('mie'), avail: true, showStock: true },
-  { id: 'm6', name: 'Sosis Bakar Kecil', price: 5000, cat: 'Sosis Bakar', stock: 25, img: IMG('sosis-kecil'), avail: true, showStock: true },
-  { id: 'm7', name: 'Sosis Bakar Besar', price: 10000, cat: 'Sosis Bakar', stock: 4, img: IMG('sosis-besar'), avail: true, showStock: true },
-  { id: 'm8', name: 'Baso Aci', price: 10000, cat: 'Makanan Utama', stock: 0, img: IMG('baso-aci'), avail: true, showStock: true }
+  { id: 'm1', name: 'Tahu Mercon', price: 3000, cat: 'Camilan', stock: 40, img: IMG('tahu-mercon'), imgs: IMGS('tahu-mercon', 'tahu mercon.svg.jpeg','tahu mercon.jpeg','tahu mercon.jpg'), avail: true, showStock: true },
+  { id: 'm2', name: 'Seblak', price: 12000, cat: 'Makanan Utama', stock: 15, img: IMG('seblak'), imgs: IMGS('seblak', 'seblak.svg.jpeg'), avail: true, showStock: true },
+  { id: 'm3', name: 'Risol', price: 3000, cat: 'Camilan', stock: 30, img: IMG('risol'), imgs: IMGS('risol', 'risol.svg.jpeg'), avail: true, showStock: true },
+  { id: 'm4', name: 'Lumpia Telur', price: 7000, cat: 'Camilan', stock: 20, img: IMG('lumpia-telur'), imgs: IMGS('lumpia-telur', 'lumpia telur.svg.jpeg','lumpia telur.jpeg','lumpia telur.jpg'), avail: true, showStock: true },
+  { id: 'm5', name: 'Mie', price: 7000, cat: 'Makanan Utama', stock: 18, img: IMG('mie'), imgs: IMGS('mie', 'mie.svg.jpeg'), avail: true, showStock: true },
+  { id: 'm6', name: 'Sosis Bakar Kecil', price: 5000, cat: 'Sosis Bakar', stock: 25, img: IMG('sosis-kecil'), imgs: IMGS('sosis-kecil', 'sosis kecil.svg.jpeg','sosis kecil.jpeg','sosis kecil.jpg'), avail: true, showStock: true },
+  { id: 'm7', name: 'Sosis Bakar Besar', price: 10000, cat: 'Sosis Bakar', stock: 4, img: IMG('sosis-besar'), imgs: IMGS('sosis-besar', 'sosis besar.svg.jpeg','sosis besar.jpeg','sosis besar.jpg'), avail: true, showStock: true },
+  { id: 'm8', name: 'Baso Aci', price: 10000, cat: 'Makanan Utama', stock: 0, img: IMG('baso-aci'), imgs: IMGS('baso-aci', 'baso aci.svg.jpeg','baso aci.jpeg','baso aci.jpg'), avail: true, showStock: true }
 ];
 const DEMO_PW = 'warung123';
 const SEED_USERS = [
@@ -36,7 +39,7 @@ const SEED_USERS = [
   { email: 'admin@warungcinta.demo', name: 'Mama Alka (Admin)', role: 'admin', pw: DEMO_PW }
 ];
 const WA_PLACEHOLDER = '6281234567890';   // nomor contoh lama (hanya dipakai untuk migrasi)
-const APP_VER = 3;                        // naikkan angka ini bila ingin memaksa pembaruan pengaturan di semua perangkat
+const APP_VER = 4;                        // naikkan angka ini bila ingin memaksa pembaruan pengaturan di semua perangkat
 const WA_DEFAULT = '6285887813397';       // nomor WhatsApp Warung Cinta (+62 858-8781-3397)
 const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_DEFAULT, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
 
@@ -133,11 +136,19 @@ function loginHTML() {
 }
 
 /* ---------- Katalog ---------- */
+function imgTag(m) {
+  const l = (m.imgs && m.imgs.length ? m.imgs : [m.img]).map(encodeURI);
+  return `<img src="${esc(l[0])}" data-c="${esc(JSON.stringify(l))}" data-i="0" alt="${esc(m.name)}" onerror="imgNext(this)">`;
+}
+function imgNext(el) {
+  const l = JSON.parse(el.dataset.c), i = +el.dataset.i + 1;
+  if (i < l.length) { el.dataset.i = i; el.src = l[i]; } else { el.onerror = null; el.src = 'assets/images/placeholder.svg'; }
+}
 function card(m, pos) {
   const s = stat(m), can = pos && s !== 'habis', pre = !pos && preMode() && s !== 'habis';
   const sub = pos ? `Stok ${m.stock} porsi` : (s === 'habis' ? 'Menu sedang habis' : (m.showStock ? `Sisa ${m.stock} porsi` : 'Siap dipesan ke penjual'));
   return `<article class="card ${s === 'habis' ? 'out' : ''}" ${can ? `data-act="padd" data-id="${m.id}"` : pre ? `data-act="pradd" data-id="${m.id}"` : ''}>
-  <div class="ph"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"><span class="badge ${s}">${SL[s]}</span></div>
+  <div class="ph">${imgTag(m)}<span class="badge ${s}">${SL[s]}</span></div>
   <div class="cb"><h3>${esc(m.name)}</h3><div class="pr">${rp(m.price)}</div><div class="sub">${sub}</div>${can ? '<button class="btn sm" tabindex="-1">+ Tambah</button>' : ''}${pre ? '<button class="btn sm" tabindex="-1">+ Pesan</button>' : ''}</div></article>`;
 }
 const filt = () => menus().filter(m => (S.cat === 'Semua' || m.cat === S.cat) && m.name.toLowerCase().includes(S.q.trim().toLowerCase()));
@@ -498,7 +509,10 @@ function init() {
   if (!load(K.menu) || !load(K.users) || !load(K.set) || !load(K.tx)) resetData();
   // Migrasi: perangkat yang masih menyimpan nomor contoh lama otomatis memakai nomor default baru.
   const c0 = cfg();
-  if (c0.ver !== APP_VER) { c0.wa = WA_DEFAULT; c0.ver = APP_VER; save(K.set, c0); }
+  if (c0.ver !== APP_VER) {
+    c0.wa = WA_DEFAULT; c0.ver = APP_VER; save(K.set, c0);
+    const M0 = menus(); SEED_MENU.forEach(sm => { const m = M0.find(x => x.id === sm.id); if (m) { m.img = sm.img; m.imgs = sm.imgs; } }); save(K.menu, M0);
+  }
   const ses = load(K.ses, null);
   const su = ses && users().find(u => u.email === ses.email);
   if (su) { S.user = { email: su.email, name: su.name, role: su.role }; S.page = HOME[su.role]; }
