@@ -6,6 +6,6 @@
    - penjual@warungcinta.demo → Dashboard, Kasir (POS), Riwayat, Laporan, Kelola Porsi
    - admin@warungcinta.demo → Kelola menu, pengguna, toko/WhatsApp, riwayat, laporan
 4. Data tersimpan di LocalStorage browser. Gunakan "Reset Data Demo" (halaman login / Toko admin) untuk mengembalikan data awal.
-5. Nomor WhatsApp masih placeholder (6281234567890). Admin dapat menggantinya di menu Toko.
+5. Nomor WhatsApp default: +62 858-8781-3397 (ada di script.js, konstanta WA_DEFAULT). Admin dapat mengubahnya di menu Toko, tetapi perubahan hanya tersimpan di browser yang dipakai.
 Catatan: stok awal dan transaksi 45 hari terakhir adalah data simulasi.
 6. Alur pre-order pelanggan: pesan WhatsApp hanya permintaan. Stok & laporan baru berubah setelah penjual mencatatnya di Kasir (POS).

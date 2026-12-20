@@ -35,8 +35,9 @@ const SEED_USERS = [
   { email: 'penjual@warungcinta.demo', name: 'Penjual Demo', role: 'penjual', pw: DEMO_PW },
   { email: 'admin@warungcinta.demo', name: 'Mama Alka (Admin)', role: 'admin', pw: DEMO_PW }
 ];
-const WA_PLACEHOLDER = '6285887813397';
-const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_PLACEHOLDER, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
+const WA_PLACEHOLDER = '6281234567890';   // nomor contoh lama (hanya dipakai untuk migrasi)
+const WA_DEFAULT = '6285887813397';       // nomor WhatsApp Warung Cinta (+62 858-8781-3397)
+const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_DEFAULT, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
 
 function seedTx() {
   let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
@@ -349,7 +350,7 @@ function astoreHTML() {
   <div class="cols"><div class="panel"><h3>Identitas toko</h3><form data-form="store">
   <label>Nama usaha<input name="name" required value="${esc(c.name)}"></label><label>Slogan<input name="tagline" value="${esc(c.tagline)}"></label>
   <label>Pemilik<input name="owner" value="${esc(c.owner)}"></label><label>Alamat<input name="address" value="${esc(c.address)}"></label>
-  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6285887813397"></label>
+  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6281234567890"></label>
   ${c.wa === WA_PLACEHOLDER ? '<p class="note">Nomor masih placeholder. Ganti dengan nomor WhatsApp asli Warung Cinta.</p>' : ''}
   <button class="btn">Simpan Pengaturan</button></form></div>
   <div class="panel"><h3>Kategori menu</h3><ul class="l">${c.cats.map(k => `<li><span>${esc(k)}</span><button class="btn danger sm" data-act="catdel" data-id="${esc(k)}">Hapus</button></li>`).join('')}</ul>
@@ -494,6 +495,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 /* ---------- Mulai ---------- */
 function init() {
   if (!load(K.menu) || !load(K.users) || !load(K.set) || !load(K.tx)) resetData();
+  // Migrasi: perangkat yang masih menyimpan nomor contoh lama otomatis memakai nomor default baru.
+  const c0 = cfg(); if (c0.wa === WA_PLACEHOLDER) { c0.wa = WA_DEFAULT; save(K.set, c0); }
   const ses = load(K.ses, null);
   const su = ses && users().find(u => u.email === ses.email);
   if (su) { S.user = { email: su.email, name: su.name, role: su.role }; S.page = HOME[su.role]; }
