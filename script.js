@@ -35,7 +35,7 @@ const SEED_USERS = [
   { email: 'penjual@warungcinta.demo', name: 'Penjual Demo', role: 'penjual', pw: DEMO_PW },
   { email: 'admin@warungcinta.demo', name: 'Mama Alka (Admin)', role: 'admin', pw: DEMO_PW }
 ];
-const WA_PLACEHOLDER = '6281234567890';
+const WA_PLACEHOLDER = '6285887813397';
 const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_PLACEHOLDER, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
 
 function seedTx() {
