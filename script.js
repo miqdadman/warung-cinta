@@ -35,7 +35,8 @@ const SEED_USERS = [
   { email: 'penjual@warungcinta.demo', name: 'Penjual Demo', role: 'penjual', pw: DEMO_PW },
   { email: 'admin@warungcinta.demo', name: 'Mama Alka (Admin)', role: 'admin', pw: DEMO_PW }
 ];
-const WA_PLACEHOLDER = '6285887813397';   // nomor contoh lama (hanya dipakai untuk migrasi)
+const WA_PLACEHOLDER = '6281234567890';   // nomor contoh lama (hanya dipakai untuk migrasi)
+const APP_VER = 3;                        // naikkan angka ini bila ingin memaksa pembaruan pengaturan di semua perangkat
 const WA_DEFAULT = '6285887813397';       // nomor WhatsApp Warung Cinta (+62 858-8781-3397)
 const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_DEFAULT, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
 
@@ -128,7 +129,7 @@ function loginHTML() {
   <div class="demo"><b>Akun demo</b> – kata sandi: <code>${DEMO_PW}</code>
   ${SEED_USERS.map(u => `<button type="button" data-act="fill" data-id="${u.email}">${u.email}<span>${u.role}</span></button>`).join('')}</div>
   <p class="lk"><a data-act="guest">Lihat katalog tanpa masuk</a> · <a data-act="reset">Reset data demo</a></p>
-  <p class="lk" style="color:var(--tx2)">Autentikasi hanya simulasi untuk demonstrasi.</p></div></div>`;
+  <p class="lk" style="color:var(--tx2)">Autentikasi hanya simulasi untuk demonstrasi.<br>Versi aplikasi ${APP_VER}</p></div></div>`;
 }
 
 /* ---------- Katalog ---------- */
@@ -174,7 +175,7 @@ function openPre() {
   const M = menus();
   const rows = S.pre.map(c => { const m = M.find(x => x.id === c.id); return m ? `<div class="ci"><div><b>${esc(m.name)}</b><div class="sub">${rp(m.price)} · sisa ${m.stock} porsi</div></div><button type="button" class="ib" data-act="prrm" data-id="${m.id}" aria-label="Hapus">✕</button>
     <div class="q"><button type="button" class="ib" data-act="prdec" data-id="${m.id}">−</button><span>${c.qty}</span><button type="button" class="ib" data-act="pradd" data-id="${m.id}">+</button><em>${rp(m.price * c.qty)}</em></div></div>` : ''; }).join('');
-  modal(`<h3>Pesanan Saya</h3><p class="note">Pesanan dikirim lewat WhatsApp untuk dikonfirmasi penjual, lalu Anda tinggal ambil di warung. Stok baru berkurang setelah penjual mencatatnya di kasir.</p>
+  modal(`<h3>Pesanan Saya</h3><p class="note">Pesanan dikirim lewat WhatsApp untuk dikonfirmasi penjual, lalu Anda tinggal ambil di warung. Stok baru berkurang setelah penjual mencatatnya di kasir.<br>Nomor tujuan: <b>+${esc(waNum(cfg().wa))}</b></p>
   ${rows}<div class="tot"><span>Total perkiraan</span><span>${rp(preTotal())}</span></div>
   <form data-form="pre"><label>Nama Anda<input name="name" required data-in="pname" value="${esc(S.pname)}"></label>
   <label>Perkiraan jam ambil<input name="time" type="time" required data-in="ptime" value="${esc(S.ptime)}"></label>
@@ -350,7 +351,7 @@ function astoreHTML() {
   <div class="cols"><div class="panel"><h3>Identitas toko</h3><form data-form="store">
   <label>Nama usaha<input name="name" required value="${esc(c.name)}"></label><label>Slogan<input name="tagline" value="${esc(c.tagline)}"></label>
   <label>Pemilik<input name="owner" value="${esc(c.owner)}"></label><label>Alamat<input name="address" value="${esc(c.address)}"></label>
-  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6285887813397"></label>
+  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6281234567890"></label>
   ${c.wa === WA_PLACEHOLDER ? '<p class="note">Nomor masih placeholder. Ganti dengan nomor WhatsApp asli Warung Cinta.</p>' : ''}
   <button class="btn">Simpan Pengaturan</button></form></div>
   <div class="panel"><h3>Kategori menu</h3><ul class="l">${c.cats.map(k => `<li><span>${esc(k)}</span><button class="btn danger sm" data-act="catdel" data-id="${esc(k)}">Hapus</button></li>`).join('')}</ul>
@@ -496,7 +497,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 function init() {
   if (!load(K.menu) || !load(K.users) || !load(K.set) || !load(K.tx)) resetData();
   // Migrasi: perangkat yang masih menyimpan nomor contoh lama otomatis memakai nomor default baru.
-  const c0 = cfg(); if (c0.wa === WA_PLACEHOLDER) { c0.wa = WA_DEFAULT; save(K.set, c0); }
+  const c0 = cfg();
+  if (c0.ver !== APP_VER) { c0.wa = WA_DEFAULT; c0.ver = APP_VER; save(K.set, c0); }
   const ses = load(K.ses, null);
   const su = ses && users().find(u => u.email === ses.email);
   if (su) { S.user = { email: su.email, name: su.name, role: su.role }; S.page = HOME[su.role]; }
