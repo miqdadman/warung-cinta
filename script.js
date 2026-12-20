@@ -35,7 +35,7 @@ const SEED_USERS = [
   { email: 'penjual@warungcinta.demo', name: 'Penjual Demo', role: 'penjual', pw: DEMO_PW },
   { email: 'admin@warungcinta.demo', name: 'Mama Alka (Admin)', role: 'admin', pw: DEMO_PW }
 ];
-const WA_PLACEHOLDER = '6281234567890';   // nomor contoh lama (hanya dipakai untuk migrasi)
+const WA_PLACEHOLDER = '6285887813397';   // nomor contoh lama (hanya dipakai untuk migrasi)
 const WA_DEFAULT = '6285887813397';       // nomor WhatsApp Warung Cinta (+62 858-8781-3397)
 const SEED_SET = { name: 'Warung Cinta', tagline: 'Jajanan hangat penuh cinta', owner: 'Mama Alka', address: 'Alamat toko belum diatur', wa: WA_DEFAULT, cats: ['Camilan', 'Makanan Utama', 'Sosis Bakar'] };
 
@@ -350,7 +350,7 @@ function astoreHTML() {
   <div class="cols"><div class="panel"><h3>Identitas toko</h3><form data-form="store">
   <label>Nama usaha<input name="name" required value="${esc(c.name)}"></label><label>Slogan<input name="tagline" value="${esc(c.tagline)}"></label>
   <label>Pemilik<input name="owner" value="${esc(c.owner)}"></label><label>Alamat<input name="address" value="${esc(c.address)}"></label>
-  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6281234567890"></label>
+  <label>Nomor WhatsApp pesanan acara<input name="wa" required value="${esc(c.wa)}" placeholder="6285887813397"></label>
   ${c.wa === WA_PLACEHOLDER ? '<p class="note">Nomor masih placeholder. Ganti dengan nomor WhatsApp asli Warung Cinta.</p>' : ''}
   <button class="btn">Simpan Pengaturan</button></form></div>
   <div class="panel"><h3>Kategori menu</h3><ul class="l">${c.cats.map(k => `<li><span>${esc(k)}</span><button class="btn danger sm" data-act="catdel" data-id="${esc(k)}">Hapus</button></li>`).join('')}</ul>
